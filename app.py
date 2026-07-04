@@ -6,6 +6,7 @@
 import io
 import json
 import csv
+import unicodedata
 import pandas as pd
 import streamlit as st
 from pathlib import Path
@@ -158,12 +159,21 @@ def build_yayoi_rows(transactions, mapping):
     return rows
 
 
+# NFKC正規化で変換できないCJK互換漢字（Unicode分解マッピングなし）の変換テーブル
+# CP932のIBM拡張文字（0xFA40-0xFC4B）は弥生会計が受け付けないため標準JIS文字に変換する
+# 新たな文字でエラーが出た場合はここに追加する
+_IBM_EXT_TABLE = str.maketrans({
+    '﨑': '崎',  # 﨑→崎（尾﨑・宮﨑など）
+})
+
+
 def rows_to_txt(rows):
     buf = io.StringIO()
     writer = csv.writer(buf, quoting=csv.QUOTE_NONNUMERIC, lineterminator="\r\n")
     for row in rows:
         safe = [
-            col.encode("cp932", errors="replace").decode("cp932")
+            unicodedata.normalize("NFKC", col).translate(_IBM_EXT_TABLE)
+            .encode("cp932", errors="replace").decode("cp932")
             if isinstance(col, str) else col
             for col in row
         ]
