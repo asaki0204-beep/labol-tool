@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.xlsx
+*.xls
+*.txt
+!requirements.txt
+*.CSV
+*.csv
+*.ico
+*.vbs
+*.bat
+launch.vbs
